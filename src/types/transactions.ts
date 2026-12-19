@@ -5,3 +5,10 @@ export type Transaction = {
     type: "income" | "expense";
     date: string;
 }
+
+export type transactionsState = {
+    transactions: Transaction[];
+    loading?: boolean;
+    error?: string | null;
+
+}

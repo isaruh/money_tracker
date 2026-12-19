@@ -62,6 +62,22 @@ export const getTransactions = async (yearMonthFilter: string = "%"): Promise<Tr
     }
 };
 
+export const getTransactionById = async (id: number): Promise<Transaction | null> => {
+    try {
+        const result = await db.getFirstAsync<Transaction>(
+            `SELECT *
+            FROM transactions
+            WHERE id = ?`,
+            [id]
+        );
+        
+        return result;
+    } catch (e) {
+        console.error("failed: " + e);
+        return null
+    }
+}
+
 export const getTotalFunds = async (yearMonthFilter: string = "%"): Promise<number> => {
     try {
         const result = await db.getFirstAsync<{ total: number }>(
