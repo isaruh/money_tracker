@@ -2,12 +2,26 @@ import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
+import { Transaction } from "../types/transactions";
+import { insertTransaction } from "../utils/database";
 
 export default function AddTransactionScreen() {
     const navigation = useNavigation();
-    const [balance, setBalance] = useState<string>();
-    const [type, setType] = useState<string>("income");
+    const [title, setTitle] = useState<string>("");
+    const [amount, setAmount] = useState<string>("");
+    const [type, setType] = useState<"income" | "expense">("income");
     const [desc, setDesc] = useState<string>("");
+    const [date, setDate] = useState<Date>(new Date());
+
+    const submitHandler = async (data: Transaction) => {
+        try {
+            const res = await insertTransaction(data);
+            console.log("id: " + res);
+            navigation.goBack();
+        } catch (e) {
+            console.log("error: " + e)
+        }
+    }
 
     return (
         <ScrollView keyboardShouldPersistTaps="handled" className="flex-1 px-8 pt-16 pb-32">
@@ -24,12 +38,23 @@ export default function AddTransactionScreen() {
                 <View className="gap-8 p-6">
                     <View className="gap-2">
                         <Text className="text-lg font-semibold text-[#333]">
-                            Balance
+                            Title
                         </Text>
                         <TextInput
-                        value={balance}
-                        onChangeText={setBalance}
-                        placeholder="Amount" 
+                        value={title}
+                        onChangeText={setTitle}
+                        placeholder="Nasi Padang" 
+                        className="p-4 rounded-lg placeholder:text-[#aaa] border-2 border-[#aaa] focus:border-[#333]" />
+                    </View>
+
+                    <View className="gap-2">
+                        <Text className="text-lg font-semibold text-[#333]">
+                            Amount
+                        </Text>
+                        <TextInput
+                        value={amount}
+                        onChangeText={setAmount}
+                        placeholder="10,000"
                         className="p-4 rounded-lg placeholder:text-[#aaa] border-2 border-[#aaa] focus:border-[#333]" keyboardType="decimal-pad" />
                     </View>
 
@@ -64,7 +89,10 @@ export default function AddTransactionScreen() {
                             cancel
                         </Text>
                     </Pressable>
-                    <Pressable className="flex-1 p-4 justify-center items-center border-2 border-[#333] bg-[#333] rounded-xl">
+                    <Pressable
+                    onPress={() => submitHandler({id: 0, title: title, amount: Number(amount), type: type, date: date.toString()})}
+                    className="flex-1 p-4 justify-center items-center border-2 border-[#333] bg-[#333] rounded-xl"
+                    >
                         <Text className="text-[#ebebeb] text-lg font-bold">
                             save
                         </Text>
